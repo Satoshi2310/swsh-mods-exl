@@ -11,10 +11,13 @@ u64 old_buttons = 0;
 HOOK_DEFINE_INLINE(HookNpad) {
     static void Callback(exl::hook::nx64::InlineCtx* ctx) {
         auto data = reinterpret_cast<HID::HIDData*>(ctx->X[0]);
+        // Preserve the unmodified hardware state for edge detection. Input
+        // callbacks may consume buttons before the game receives this sample.
+        const u64 sampled_buttons = data->buttons;
         for (auto& callback : hid_callbacks) {
             callback(data);
         }
-        old_buttons = data->buttons;
+        old_buttons = sampled_buttons;
     }
 };
 
