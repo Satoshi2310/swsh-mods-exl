@@ -5,6 +5,7 @@
 #include "nn/os/impl/os_tick_manager_impl.os.horizon.hpp"
 #include <algorithm>
 #include <cmath>
+#include <cstring>
 #include <limits>
 
 bool is_freecam = false;
@@ -64,7 +65,7 @@ static void teleport_player_to_camera(Field::Camera* camera) {
 
     // Keep the freeze hooks in sync, otherwise they would restore the
     // pre-freecam position on the next player transform update.
-    pos = camera->position.q;
+    std::memcpy(&pos, &camera->position, sizeof(pos));
 }
 
 HOOK_DEFINE_INLINE(Tick) {
