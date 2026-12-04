@@ -2,7 +2,7 @@
 #include "external.hpp"
 #include "symbols.hpp"
 #include "config.hpp"
-#include "nn/os/os_tick.hpp"
+#include "nn/os/impl/os_tick_manager_impl.os.horizon.hpp"
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -76,8 +76,9 @@ HOOK_DEFINE_INLINE(Tick) {
         if (!camera) return;
 
         static s64 previous_tick = 0;
-        const s64 now = nn::os::GetSystemTick().GetInt64Value();
-        const s64 frequency = nn::os::GetSystemTickFrequency();
+        nn::os::detail::TickManagerImpl tick_manager;
+        const s64 now = tick_manager.GetTick().GetInt64Value();
+        const s64 frequency = tick_manager.GetTickFrequency();
         float delta_time = 1.0f / 30.0f;
         if (previous_tick != 0 && frequency > 0 && now >= previous_tick) {
             delta_time = static_cast<float>(static_cast<double>(now - previous_tick) /
