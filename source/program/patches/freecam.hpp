@@ -37,16 +37,14 @@ static void reset_freecam_velocity() {
     velocity_z = 0.0f;
 }
 
+// Select the camera the game is actively rendering through. Picking the first
+// allocated camera object can return an inactive/partially initialized camera.
 Field::Camera* get_camera() {
     auto objs = Field::getFieldObjects();
     void* camera_inheritance = getClassInheritance<Field::Camera>();
     auto camera = std::find_if(objs.begin(), objs.end(), [camera_inheritance](Field::FieldObject* obj) {
         return Field::checkInheritance(obj, camera_inheritance)
-          && !(
-            obj->position.x == obj->position.y
-              && obj->position.y == obj->position.z
-              && obj->position.x == 0
-            );
+          && reinterpret_cast<Field::Camera*>(obj)->GetCameraIsInUse();
     });
     return camera != objs.end() ? reinterpret_cast<Field::Camera*>(*camera) : nullptr;
 }
@@ -168,6 +166,16 @@ HOOK_DEFINE_INLINE(SetPos3) {
     }
 };
 
+// Extended cameras are normally activated later by game logic. Force their
+// initialization path to mark them in-use, matching the upstream freecam's
+// required camera setup.
+HOOK_DEFINE_INLINE(EnableExtendedCamera) {
+    static void Callback(exl::hook::nx64::InlineCtx* ctx) {
+        EXL_ASSERT(global_config.initialized);
+        if (global_config.freecam.active) ctx->W[1] = true;
+    }
+};
+
 HOOK_DEFINE_INLINE(DisableTerrainCulling1) {
     static void Callback(exl::hook::nx64::InlineCtx* ctx) {
         EXL_ASSERT(global_config.initialized);
@@ -238,4 +246,5 @@ void install_freecam_patch() {
     SetPos3::InstallAtOffset(0xd93784 - VER_OFF);
     // Disabled: these hooks dereference undocumented object fields at +0xAF0.
     // They are not safe across all field/town scene layouts.
+    EnableExtendedCamera::InstallAtOffset(Field::ExtendedCamera::ExtendedCamera_offset + 0x3E0);
 }
