@@ -1,0 +1,31 @@
+name: Validate Freecam Branch
+
+on:
+  push:
+    branches: [ "feature/smooth-headless-freecam" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: devkitpro/devkita64:latest
+    strategy:
+      fail-fast: false
+      matrix:
+        version: [SWORD, SHIELD]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: true
+      - name: Build flatc
+        run: |
+          cd ./include/flatbuffers/
+          git fetch --unshallow
+          sudo apt-get update && sudo apt-get install build-essential -y
+          cmake -G "Unix Makefiles"
+          make
+          sudo make install
+          cd ../../
+      - name: Build
+        run: |
+          version=${{ matrix.version }} ./exlaunch.sh build
