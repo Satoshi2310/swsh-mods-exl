@@ -15,6 +15,8 @@ float move_y = 0.0f;
 float look_x = 0.0f;
 float look_y = 0.0f;
 int vertical_direction = 0;
+bool fast_mode = false;
+bool slow_mode = false;
 
 float velocity_x = 0.0f;
 float velocity_y = 0.0f;
@@ -113,11 +115,8 @@ HOOK_DEFINE_INLINE(Tick) {
 
         float speed_multiplier = 1.0f;
         // ZR = fast, ZL = slow. L is deliberately not used for speed control.
-        if (is_pressed(reinterpret_cast<HID::HIDData*>(ctx->X[0]), HID::NpadButton::ZR)) {
-            speed_multiplier = global_config.freecam.fast_multiplier;
-        } else if (is_pressed(reinterpret_cast<HID::HIDData*>(ctx->X[0]), HID::NpadButton::ZL)) {
-            speed_multiplier = global_config.freecam.slow_multiplier;
-        }
+        if (fast_mode) speed_multiplier = global_config.freecam.fast_multiplier;
+        else if (slow_mode) speed_multiplier = global_config.freecam.slow_multiplier;
 
         const float target_speed = global_config.freecam.move_speed * speed_multiplier;
         target_x *= target_speed;
@@ -217,6 +216,8 @@ void input_callback(HID::HIDData* data) {
         look_y = apply_deadzone(data->stick_r.y, deadzone);
         vertical_direction = (is_pressed(data, HID::NpadButton::Up) ? 1 : 0)
                            - (is_pressed(data, HID::NpadButton::Down) ? 1 : 0);
+        fast_mode = is_pressed(data, HID::NpadButton::ZR);
+        slow_mode = is_pressed(data, HID::NpadButton::ZL);
 
         // Suppress the game's L-camera reset and consume the freecam modifier
         // chords so they cannot trigger ordinary gameplay actions.
@@ -227,6 +228,7 @@ void input_callback(HID::HIDData* data) {
     } else {
         move_x = move_y = look_x = look_y = 0.0f;
         vertical_direction = 0;
+        fast_mode = slow_mode = false;
     }
 }
 
