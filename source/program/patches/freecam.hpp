@@ -236,6 +236,6 @@ void install_freecam_patch() {
     SetPos2::InstallAtOffset(0xd3c370 - VER_OFF);
     StorePos3::InstallAtOffset(0xd93780 - VER_OFF);
     SetPos3::InstallAtOffset(0xd93784 - VER_OFF);
-    DisableTerrainCulling1::InstallAtOffset(0xccfc24 - VER_OFF);
-    DisableTerrainCulling2::InstallAtOffset(0xcce05c - VER_OFF);
+    // Disabled: these hooks dereference undocumented object fields at +0xAF0.
+    // They are not safe across all field/town scene layouts.
 }
