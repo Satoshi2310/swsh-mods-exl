@@ -2,7 +2,6 @@
 #include "external.hpp"
 #include "symbols.hpp"
 #include "config.hpp"
-#include "nn/os/impl/os_tick_manager_impl.os.horizon.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
@@ -76,18 +75,10 @@ HOOK_DEFINE_INLINE(Tick) {
         auto camera = get_camera();
         if (!camera) return;
 
-        static s64 previous_tick = 0;
-        nn::os::detail::TickManagerImpl tick_manager;
-        const s64 now = tick_manager.GetTick().GetInt64Value();
-        const s64 frequency = tick_manager.GetTickFrequency();
-        float delta_time = 1.0f / 30.0f;
-        if (previous_tick != 0 && frequency > 0 && now >= previous_tick) {
-            delta_time = static_cast<float>(static_cast<double>(now - previous_tick) /
-                                            static_cast<double>(frequency));
-        }
-        previous_tick = now;
-        // Avoid large jumps after a pause, loading hitch, or debugger break.
-        delta_time = std::clamp(delta_time, 0.001f, 0.05f);
+        // The game Tick hook runs once per simulation frame. Use a fixed
+        // frame delta here rather than constructing the internal TickManager
+        // from a hook callback; its lifetime/API is not safe to assume here.
+        constexpr float delta_time = 1.0f / 30.0f;
 
         auto angles = QuaternionToEuler(&camera->rotation);
         float yaw = angles.yaw + look_x * global_config.freecam.look_sensitivity * delta_time;
