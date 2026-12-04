@@ -48,6 +48,24 @@ fully = true
 [freecam]
 active = false
 disable_terrain_culling = true
+# Block the game's L-button camera reset while Freecam is detached
+block_l_reset = true
+# Allow R + X to move the player to the current camera position
+teleport_player = true
+# Base camera translation speed in world units per second
+move_speed = 3840.0
+# Hold ZR to move faster; hold ZL to move slower
+fast_multiplier = 3.0
+slow_multiplier = 0.25
+# Right-stick look speed in radians per second
+look_sensitivity = 2.5
+# Higher values make camera acceleration and stopping more immediate
+acceleration = 10.0
+# Stick deadzone, from 0.0 to less than 1.0
+deadzone = 0.15
+# Camera pitch limits in radians
+min_pitch = -1.45
+max_pitch = 1.45
 
 # Mod that overwrites the maximum symbol encounter spawn count for spawners in glimwood tangle
 [glimwood_overworld]
