@@ -74,7 +74,7 @@ struct PatchConfig {
         uncap_level.fully = table["uncap_level"]["fully"].value_or(true);
 
         freecam.active = table["freecam"]["active"].value_or(false);
-        freecam.disable_terrain_culling = table["freecam"]["disable_terrain_culling"].value_or(true);
+        freecam.disable_terrain_culling = table["freecam"]["disable_terrain_culling"].value_or(false);
         freecam.block_l_reset = table["freecam"]["block_l_reset"].value_or(true);
         freecam.teleport_player = table["freecam"]["teleport_player"].value_or(true);
         freecam.move_speed = table["freecam"]["move_speed"].value_or(3840.0f);
