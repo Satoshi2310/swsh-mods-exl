@@ -36,6 +36,16 @@ struct PatchConfig {
     struct {
         bool active;
         bool disable_terrain_culling;
+        bool block_l_reset;
+        bool teleport_player;
+        float move_speed;
+        float fast_multiplier;
+        float slow_multiplier;
+        float look_sensitivity;
+        float acceleration;
+        float deadzone;
+        float min_pitch;
+        float max_pitch;
     } freecam;
 
     struct {
@@ -65,6 +75,16 @@ struct PatchConfig {
 
         freecam.active = table["freecam"]["active"].value_or(false);
         freecam.disable_terrain_culling = table["freecam"]["disable_terrain_culling"].value_or(true);
+        freecam.block_l_reset = table["freecam"]["block_l_reset"].value_or(true);
+        freecam.teleport_player = table["freecam"]["teleport_player"].value_or(true);
+        freecam.move_speed = table["freecam"]["move_speed"].value_or(3840.0f);
+        freecam.fast_multiplier = table["freecam"]["fast_multiplier"].value_or(3.0f);
+        freecam.slow_multiplier = table["freecam"]["slow_multiplier"].value_or(0.25f);
+        freecam.look_sensitivity = table["freecam"]["look_sensitivity"].value_or(2.5f);
+        freecam.acceleration = table["freecam"]["acceleration"].value_or(10.0f);
+        freecam.deadzone = table["freecam"]["deadzone"].value_or(0.15f);
+        freecam.min_pitch = table["freecam"]["min_pitch"].value_or(-1.45f);
+        freecam.max_pitch = table["freecam"]["max_pitch"].value_or(1.45f);
 
         glimwood_overworld.active = table["glimwood_overworld"]["active"].value_or(false);
         glimwood_overworld.maximum_spawns = table["glimwood_overworld"]["maximum_spawns"].value_or(1);
