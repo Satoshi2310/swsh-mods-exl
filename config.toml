@@ -45,9 +45,10 @@ active = false
 fully = true
 
 # Mod that allows detaching the camera from the player and moving it on its own
+# Terrain-culling override is experimental and may crash in some town/map scenes.
 [freecam]
 active = false
-disable_terrain_culling = true
+disable_terrain_culling = false
 # Block the game's L-button camera reset while Freecam is detached
 block_l_reset = true
 # Allow R + X to move the player to the current camera position
