@@ -208,6 +208,10 @@ void input_callback(HID::HIDData* data) {
         teleport_player_to_camera(get_camera());
     }
 
+    // Consume the toggle chord both when entering and when leaving Freecam.
+    if (toggle) data->buttons &= ~static_cast<u64>(HID::NpadButton::R | HID::NpadButton::A);
+    if (teleport) data->buttons &= ~static_cast<u64>(HID::NpadButton::R | HID::NpadButton::X);
+
     if (is_freecam) {
         const float deadzone = std::clamp(global_config.freecam.deadzone, 0.0f, 0.95f);
         move_x = apply_deadzone(data->stick_l.x, deadzone);
@@ -223,8 +227,6 @@ void input_callback(HID::HIDData* data) {
         // chords so they cannot trigger ordinary gameplay actions.
         if (global_config.freecam.block_l_reset) data->buttons &= ~static_cast<u64>(HID::NpadButton::L);
         data->buttons &= ~static_cast<u64>(HID::NpadButton::ZL | HID::NpadButton::ZR);
-        if (toggle) data->buttons &= ~static_cast<u64>(HID::NpadButton::R | HID::NpadButton::A);
-        if (teleport) data->buttons &= ~static_cast<u64>(HID::NpadButton::R | HID::NpadButton::X);
     } else {
         move_x = move_y = look_x = look_y = 0.0f;
         vertical_direction = 0;
